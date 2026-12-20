@@ -1,0 +1,56 @@
+# liberty
+
+[![CI](https://github.com/SynthoSilicon/liberty/actions/workflows/ci.yml/badge.svg)](https://github.com/SynthoSilicon/liberty/actions/workflows/ci.yml)
+
+Liberty libraries for [Layout Engine](https://github.com/SynthoSilicon/layout_engine):
+a streaming parser, the libraries as Layout Engine database classes
+(`LibertyLibrary`, `LibertyCell`, `LibertyPin`, `LibertyArc`, `LibertyTable`
+and the rest), and a compiled, immutable model for tools to read. It covers
+NLDM, CCS timing, LVF and AOCV, CCS noise and legacy noise data, and
+multi-voltage attributes.
+
+Other extensions depend on it rather than reading Liberty themselves: the
+[`sta`](https://github.com/SynthoSilicon/sta) static timing analyser is the
+first. Libraries are read again each session: they are never saved in `.led`
+files or recorded for undo.
+
+## Building and testing
+
+With [`le`](https://github.com/SynthoSilicon/layout_engine/tree/main/tools/le)
+installed, from this directory:
+
+```
+le doctor          # what this machine lacks
+le install         # builds Layout Engine with the extension into .le/
+le test liberty    # builds what changed and runs the extension's tests
+le shell           # le_shell with liberty loaded
+```
+
+The extension itself is in [`liberty/`](liberty/); `liberty/AGENTS.md` has
+the conventions for working on it, and `liberty/docs/` the commands, objects
+and messages.
+
+## Using it from another extension
+
+Add it to the extension's manifest and the project:
+
+```toml
+# le_extension.toml
+[dependencies]
+liberty = ">=0.1, <0.2"
+```
+
+```
+le add liberty --github SynthoSilicon/liberty --rev <commit> --allow-unsigned
+```
+
+Then include its headers and get the session's compiled libraries
+(`liberty/session.hpp`, `liberty/compiled.hpp`):
+
+```cpp
+le::ext::ExtensionContext lib_ctx = ctx.other("liberty").value();
+std::shared_ptr<const liberty::CompiledLibraries> libs = liberty::libraries(lib_ctx, view.root());
+```
+
+In Tcl: `liberty_read`, `liberty_report`, and the
+generated `get_liberty_*` commands.

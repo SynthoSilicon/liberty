@@ -1,0 +1,17 @@
+# A Layout Engine project: `le install` builds Layout Engine with these
+# extensions into .le/, and `le shell` runs it.
+
+[project]
+name = "liberty"
+
+[layout_engine]
+github = "SynthoSilicon/layout_engine"
+# Unreleased features are on main but not yet in a release: pinned by commit.
+rev = "69ad3d72160f8d5d348a03b2f9bae202a9cdc76c"
+allow_unsigned = true
+
+[build]
+type = "Release"
+
+[extensions]
+liberty = { path = "liberty" }

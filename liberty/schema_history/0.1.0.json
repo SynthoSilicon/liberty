@@ -1,0 +1,12 @@
+{
+  "version": "0.1.0",
+  "fingerprint": "27b681f3b2188ae7",
+  "descriptor": {
+    "format": 1,
+    "name": "liberty",
+    "namespace": "le",
+    "version": "0.1.0",
+    "classes": []
+  },
+  "core_version": "0.57.0"
+}

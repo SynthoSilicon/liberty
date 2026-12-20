@@ -1,0 +1,15 @@
+[extension]
+name = "liberty"
+version = "0.1.0"
+prefix = "Liberty"
+description = "Liberty libraries: parser, database classes and compiled model (NLDM, CCS, LVF, noise, multi-voltage)"
+
+[compatibility]
+layout_engine = ">=0.3, <0.4"
+extension_api = 1
+
+[contents]
+cmake = "le_extension.cmake"
+schema = "schema_ext.py"
+tcl_procs = ["tcl/liberty.tcl"]
+tcl_tests = ["tests/tcl/liberty_test.tcl", "tests/tcl/generator_test.tcl"]
