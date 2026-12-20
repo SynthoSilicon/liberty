@@ -14,4 +14,5 @@ allow_unsigned = true
 type = "Release"
 
 [extensions]
-liberty = { path = "liberty" }
+# The extension is this repository's root, so dependents can pin it by GitHub rev.
+liberty = { path = "." }

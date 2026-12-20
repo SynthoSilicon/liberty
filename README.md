@@ -26,9 +26,9 @@ le test liberty    # builds what changed and runs the extension's tests
 le shell           # le_shell with liberty loaded
 ```
 
-The extension itself is in [`liberty/`](liberty/); `liberty/AGENTS.md` has
-the conventions for working on it, and `liberty/docs/` the commands, objects
-and messages.
+The extension is the repository's root (so other projects can pin it by
+GitHub revision); `AGENTS.md` has the conventions for working on it, and
+`docs/` the commands, objects and messages.
 
 ## Using it from another extension
 
