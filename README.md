@@ -54,3 +54,7 @@ std::shared_ptr<const liberty::CompiledLibraries> libs = liberty::libraries(lib_
 
 In Tcl: `liberty_read`, `liberty_report`, and the
 generated `get_liberty_*` commands.
+
+## License
+
+Apache-2.0: see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
