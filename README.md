@@ -30,6 +30,10 @@ The extension is the repository's root (so other projects can pin it by
 GitHub revision); `AGENTS.md` has the conventions for working on it, and
 `docs/` the commands, objects and messages.
 
+CI reports line and branch coverage nightly, on the run's summary page and as
+its `coverage` artifact, with no minimum. To run it on a branch:
+`gh workflow run ci.yml --ref <branch> -f coverage=true`.
+
 ## Using it from another extension
 
 Add it to the extension's manifest and the project:
