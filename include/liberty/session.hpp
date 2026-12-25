@@ -17,8 +17,10 @@ namespace liberty
     /// a library object changed since the last call (the extension's mutation
     /// listener tracks it), reusing each unchanged library. `ctx` is liberty's
     /// context for the session: `ExtensionContext(handle, "liberty")`, or
-    /// `ctx.other("liberty")` from a dependent. Call it with a view open; the
-    /// result stays valid after it closes. Thread-safe.
+    /// `ctx.other("liberty")` from a dependent. Call it with a view open, one
+    /// from an `ExtensionContext`: opening that has the listener told of every
+    /// edit so far, even in the middle of a typed line. The result stays valid
+    /// after the view closes. Thread-safe.
     std::shared_ptr<const CompiledLibraries> libraries(le::ext::ExtensionContext &ctx, const le::Root &root);
 
     /// @brief Records a change for libraries(); the extension's mutation
