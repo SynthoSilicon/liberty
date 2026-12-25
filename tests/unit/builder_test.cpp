@@ -497,6 +497,35 @@ TEST(LibertyBuilder, DeletingALibraryDeletesItsChildrenAndRecompiles)
     EXPECT_EQ(before->libraries()[0]->cell("B")->arcs.size(), 1u);
 }
 
+// Libraries read and deleted earlier in a step that is still open, as in one
+// typed line, are compiled again before the step ends.
+TEST(LibertyBuilder, LibrariesFollowEditsInAnOpenStep)
+{
+    using V = std::vector<std::string>;
+    le::ext::register_all();
+    le::Session session;
+    auto ctx = context(session);
+    const auto names = [&]
+    {
+        const le::ext::ReadView view = ctx.read();
+        V list;
+        for (const auto &compiled : liberty::libraries(ctx, view.root())->libraries())
+            list.emplace_back(compiled->name());
+        return list;
+    };
+    BuildResult second = build(library(""));
+    second.libraries[0].data.name = "t2";
+    EXPECT_EQ(names(), V{});
+
+    const le::ext::Transaction step = session.transaction("line");
+    const le::LibertyLibraryId lib = create(session, build(library("")));
+    EXPECT_EQ(names(), V{"t"});
+    create(session, std::move(second));
+    EXPECT_EQ(names(), (V{"t", "t2"}));
+    ASSERT_TRUE(session.write().delete_liberty_library(lib));
+    EXPECT_EQ(names(), V{"t2"});
+}
+
 // Libraries are never saved: a design written with one loaded holds no Liberty object.
 TEST(LibertyBuilder, LibrariesAreNotSaved)
 {
