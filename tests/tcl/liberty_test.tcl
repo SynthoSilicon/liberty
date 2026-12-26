@@ -207,7 +207,7 @@ set noise_inv [get_liberty_cells -of $noise INV_X1]
 set noise_a [get_liberty_pins -of $noise_inv A]
 set first [get_liberty_ccsn_stages -of $noise_a]
 expect "a first stage per input pin" [get_properties $first .kind] FIRST_STAGE
-expect "stage attributes" [list [get_properties $first .is_inverting] [get_properties $first .stage_type]] {1 BOTH}
+expect "stage attributes" [list [string is true -strict [get_properties $first .is_inverting]] [get_properties $first .stage_type]] {1 BOTH}
 expect "stage tables" [lsort [get_properties $first .tables.kind]] \
     {DC_CURRENT OUTPUT_VOLTAGE_FALL OUTPUT_VOLTAGE_RISE PROPAGATED_NOISE_HIGH PROPAGATED_NOISE_LOW}
 set dc [get_liberty_tables -of $first -filter {.kind == DC_CURRENT}]
@@ -223,7 +223,7 @@ expect "input CCB" [get_properties [get_liberty_ccsn_stages -filter {.kind == IN
 set noise_arc [get_liberty_arcs -of $noise_inv]
 expect "noise immunity" [llength [get_liberty_tables -of $noise_arc -filter {.kind =~ NOISE_IMMUNITY_*}]] 4
 expect "steady-state resistance (kohm)" [get_properties $noise_arc .steady_state_resistance_high] 1.2
-expect "tied off" [get_properties [get_liberty_arcs -of [get_liberty_cells -of $noise TIELO_X1]] .tied_off] 1
+expect "tied off" [string is true -strict [get_properties [get_liberty_arcs -of [get_liberty_cells -of $noise TIELO_X1]] .tied_off]] 1
 expect "hyperbolic noise" [llength [get_properties $noise_a .hyperbolic_noise_low]] 3
 delete_liberty_library $noise
 expect "stages deleted with it" [get_liberty_ccsn_stages] ""
@@ -234,7 +234,7 @@ set mv [liberty_read [file join $data liberty sta_tt_0p9v_mv.lib]]
 expect "voltage map" [lsort [get_properties $mv .voltages.name]] {VDD VDDB VDDL VNW VPW VSS}
 expect "VDDL" [get_properties [get_liberty_voltages -of $mv VDDL] .voltage] 0.7
 set ls [get_liberty_cells -of $mv LSLH_MV_X1]
-expect "level shifter" [list [get_properties $ls .is_level_shifter] [get_properties $ls .level_shifter_type]] {1 LH}
+expect "level shifter" [list [string is true -strict [get_properties $ls .is_level_shifter]] [get_properties $ls .level_shifter_type]] {1 LH}
 expect "voltage range" [get_properties $ls .input_voltage_range] {0.6 0.8}
 expect "pg types" [lsort [get_properties [get_liberty_pg_pins -of $ls] .pg_type]] {PRIMARY_GROUND PRIMARY_POWER PRIMARY_POWER}
 set ls_a [get_liberty_pins -of $ls A]
