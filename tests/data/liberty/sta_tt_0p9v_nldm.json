@@ -1122,7 +1122,7 @@
       0.19,
       7.6
      ],
-     "timing_sense": "negative_unate",
+     "timing_sense": "positive_unate",
      "timing_type": "three_state_enable",
      "to": "Z"
     },
@@ -1138,7 +1138,7 @@
       0.0
      ],
      "from": "EN",
-     "timing_sense": "positive_unate",
+     "timing_sense": "negative_unate",
      "timing_type": "three_state_disable",
      "to": "Z"
     }
