@@ -11,6 +11,9 @@ namespace liberty
     namespace
     {
         constexpr std::string_view syntax_id = "LIB-014";
+        // The parser and to_string() call themselves for each parenthesis and each '!' in front of
+        // another, so more would take more stack than a thread has.
+        constexpr int max_nesting = 1000;
 
         bool name_char(char c)
         {
@@ -44,8 +47,11 @@ namespace liberty
         private:
             std::unexpected<Error> error(std::string what) const
             {
-                return fail(std::string(syntax_id), std::format("Boolean expression \"{}\" {}", text_, what));
+                constexpr std::size_t shown = 200;
+                return fail(std::string(syntax_id), std::format("Boolean expression \"{}{}\" {}", text_.substr(0, shown), text_.size() > shown ? "..." : "", what));
             }
+
+            std::unexpected<Error> too_deep() const { return error(std::format("is nested more than {} deep", max_nesting)); }
 
             void skip()
             {
@@ -139,7 +145,10 @@ namespace liberty
                 if (at('!'))
                 {
                     ++pos_;
+                    if (++nesting_ > max_nesting)
+                        return too_deep();
                     auto operand = parse_unary();
+                    --nesting_;
                     if (!operand)
                         return operand;
                     return invert(*operand);
@@ -173,7 +182,10 @@ namespace liberty
                 if (c == '(')
                 {
                     ++pos_;
+                    if (++nesting_ > max_nesting)
+                        return too_deep();
                     auto inner = parse_or();
+                    --nesting_;
                     if (!inner)
                         return inner;
                     if (!at(')'))
@@ -232,6 +244,7 @@ namespace liberty
 
             std::string_view text_;
             std::size_t pos_ = 0;
+            int nesting_ = 0;
             std::vector<Function::Node> &nodes_;
             std::vector<std::string> &variables_;
             std::map<std::tuple<Function::Op, int, int>, int> index_;
@@ -427,6 +440,17 @@ namespace liberty
         {
             const Node &n = nodes_[i];
             std::string out;
+            // A & B & C ... of any length is nested to the left: its operands in turn, last first.
+            const auto chain = [&](int own, std::string_view between)
+            {
+                std::vector<int> operands;
+                int first = i;
+                for (; nodes_[first].op == n.op; first = nodes_[first].a)
+                    operands.push_back(nodes_[first].b);
+                out = text(first, own);
+                for (auto it = operands.rbegin(); it != operands.rend(); ++it)
+                    (out += between) += text(*it, own);
+            };
             switch (n.op)
             {
             case Op::zero: return "0";
@@ -437,9 +461,9 @@ namespace liberty
                 return plain_name(name) ? name : std::format("\"{}\"", name);
             }
             case Op::not_: out = "!" + text(n.a, precedence(Op::not_)); break;
-            case Op::and_: out = text(n.a, 2) + " & " + text(n.b, 2); break;
-            case Op::or_: out = text(n.a, 1) + " | " + text(n.b, 1); break;
-            case Op::xor_: out = text(n.a, 3) + " ^ " + text(n.b, 3); break;
+            case Op::and_: chain(2, " & "); break;
+            case Op::or_: chain(1, " | "); break;
+            case Op::xor_: chain(3, " ^ "); break;
             }
             return precedence(n.op) < parent ? "(" + out + ")" : out;
         };

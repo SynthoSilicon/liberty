@@ -4,9 +4,11 @@
 
 #include <gtest/gtest.h>
 
+#include <format>
 #include <functional>
 #include <map>
 #include <string>
+#include <string_view>
 
 using liberty::Function;
 using liberty::TruthTable;
@@ -119,6 +121,46 @@ TEST(LibertyFunction, SyntaxErrors)
         EXPECT_EQ(f.error().id, "LIB-014");
         EXPECT_NE(f.error().text.find(text), std::string::npos) << f.error().text;
     }
+}
+
+// A damaged file can have any number of either; a chain of operators is no nesting.
+TEST(LibertyFunction, DeepExpressionsAreRefused)
+{
+    const auto repeated = [](std::string_view text, std::size_t n)
+    {
+        std::string out;
+        for (std::size_t i = 0; i < n; ++i)
+            out += text;
+        return out;
+    };
+    const auto deep = Function::parse(repeated("(", 1000) + "A" + repeated(")", 1000));
+    ASSERT_TRUE(deep) << deep.error().text;
+    EXPECT_EQ(deep->to_string(), "A");
+    EXPECT_TRUE(Function::parse(repeated("!(", 500) + "A & B" + repeated(")", 500)));
+    for (const std::string_view open : {"(", "!", "!(", "(A & "})
+    {
+        const auto refused = Function::parse(repeated(open, 200000));
+        ASSERT_FALSE(refused) << open;
+        EXPECT_EQ(refused.error().id, "LIB-014");
+        EXPECT_TRUE(refused.error().text.ends_with("is nested more than 1000 deep")) << refused.error().text.substr(0, 300);
+        EXPECT_LT(refused.error().text.size(), 300u);
+    }
+    // Nested to the last level and printed.
+    std::string nested = "A";
+    for (int i = 0; i < 999; ++i)
+        nested = (i % 2 ? "A | (" : "B & (") + nested + ")";
+    const auto function = Function::parse(nested);
+    ASSERT_TRUE(function) << function.error().text;
+    const auto again = Function::parse(function->to_string());
+    ASSERT_TRUE(again) << again.error().text;
+    EXPECT_EQ(again->to_string(), function->to_string());
+
+    std::string terms = "A0";
+    for (int i = 1; i < 100000; ++i)
+        terms += std::format(" {} A{}", i % 1000 ? '&' : '|', i % 7);
+    const auto chain = Function::parse(terms);
+    ASSERT_TRUE(chain) << chain.error().text;
+    EXPECT_EQ(chain->to_string(), terms);
 }
 
 TEST(LibertyFunction, Unateness)
