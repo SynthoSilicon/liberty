@@ -56,6 +56,7 @@ get_properties liberty_cell:slow/DFFR_X1 .sequentials.next_state
 | Field | Type | |
 |---|---|---|
 | `name`, `file`, `delay_model` | string | The library group's name, the file read, `delay_model` |
+| `sha256` | string | SHA-256 of the file's contents when it was read, as `sha256sum` prints it: of the decompressed text for a `.gz` file, and with the text of `include_file`s after it |
 | `time_unit`, `capacitance_unit`, `voltage_unit`, `current_unit`, `resistance_unit`, `power_unit` | time, capacitance, … | The library's units, read in user units (`1` for a `1ns` library when user time is ns); Liberty's defaults (ns, pF, V, mA, kohm, nW) when not given |
 | `distance_unit` | number | The library's distance unit in metres (`1e-6` for `1um`, the default) |
 | `nom_process`, `nom_temperature` | number | Nominal process and temperature (°C) |

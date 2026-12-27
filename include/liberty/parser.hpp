@@ -80,6 +80,9 @@ namespace liberty
         std::size_t bytes = 0;
         /// @brief Files read: the top file, then include files in order.
         std::vector<std::string> files;
+        /// @brief The SHA-256 of what they hold, one after the other, decompressed: of a library in one
+        /// uncompressed file it is the file's, as sha256sum prints it.
+        std::string sha256;
         bool ok() const { return errors.empty(); }
     };
 

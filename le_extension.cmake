@@ -12,6 +12,7 @@ le_add_extension(liberty
         src/session.cpp
         src/store.cpp
         src/util/match.cpp
+        src/util/sha256.cpp
         src/util/tcl_list.cpp
         src/util/units.cpp
     CORE_INCLUDE  include
@@ -28,6 +29,7 @@ le_add_extension(liberty
         tests/unit/store_test.cpp
         tests/unit/interpolate_test.cpp
         tests/unit/match_test.cpp
+        tests/unit/sha256_test.cpp
         tests/unit/tcl_list_test.cpp
         tests/unit/units_test.cpp
     # Tcl commands: SWIG declarations and their C functions (le_tcl only).

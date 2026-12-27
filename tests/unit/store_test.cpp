@@ -5,6 +5,7 @@
 #include "liberty/builder.hpp"
 #include "liberty/report.hpp"
 #include "liberty/store.hpp"
+#include "liberty/util/sha256.hpp"
 
 #include <gtest/gtest.h>
 #include <oneapi/tbb/task_arena.h>
@@ -116,10 +117,18 @@ TEST(LibertyStore, ReplaceAndErrors)
     ASSERT_TRUE(first);
     EXPECT_TRUE(first->replaced.empty());
     EXPECT_EQ(first->libraries.size(), 2u);
+    const auto hash = [&](const char *name)
+    {
+        const le::ext::ReadView view = session.read();
+        return view.root().get_liberty_library(view.root().get_liberty_library_by_name(name))->sha256;
+    };
+    EXPECT_EQ(hash("a"), liberty::util::sha256(library_text("a")));
+    EXPECT_EQ(hash("b"), liberty::util::sha256(library_text("b")));
 
     auto again = load({library_text("b", "nom_voltage : 0.8;")});
     ASSERT_TRUE(again);
     EXPECT_EQ(again->replaced, std::vector<std::string>{"b"});
+    EXPECT_EQ(hash("b"), liberty::util::sha256(library_text("b", "nom_voltage : 0.8;")));
     {
         le::ext::ReadView view = session.read();
         const le::Root &root = view.root();
