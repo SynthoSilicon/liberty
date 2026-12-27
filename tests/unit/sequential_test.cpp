@@ -465,6 +465,35 @@ TEST(LibertySequential, CreatedAndCompiled)
     EXPECT_TRUE(tbuf->pins[tbuf->pin("Z")].three_state);
 }
 
+// The enable arc is timed from the edge of EN that ends "three_state", the disable arc from
+// the one that starts it.
+TEST(LibertySequential, EnableSensesOfTheSyntheticLibraryAgreeWithItsFunction)
+{
+    for (const char *file : {"sta_tt_0p9v_nldm.lib", "sta_tt_0p9v_ccs.lib", "sta_tt_0p9v_ocv.lib", "sta_tt_0p9v_noise.lib", "sta_tt_0p9v_mv.lib"})
+    {
+        auto result = liberty::build_file((liberty_dir / file).string());
+        ASSERT_TRUE(result && result->ok()) << file;
+        const CellBuild &tbuf = cell(*result, "TBUF_X1");
+        expect_truth_table(pin(tbuf, "Z").three_state, [](const Values &x) { return !x.at("EN"); }, file);
+        int enables = 0, disables = 0;
+        for (const auto &arc : tbuf.arcs)
+        {
+            if (arc.data.timing_type == le::LibertyTimingType::THREE_STATE_ENABLE)
+            {
+                ++enables;
+                EXPECT_EQ(arc.data.timing_sense, le::LibertyTimingSense::POSITIVE_UNATE) << file;
+            }
+            if (arc.data.timing_type == le::LibertyTimingType::THREE_STATE_DISABLE)
+            {
+                ++disables;
+                EXPECT_EQ(arc.data.timing_sense, le::LibertyTimingSense::NEGATIVE_UNATE) << file;
+            }
+        }
+        EXPECT_EQ(enables, 1) << file;
+        EXPECT_EQ(disables, 1) << file;
+    }
+}
+
 // On Nangate45 every combinational arc's declared timing_sense equals the
 // one its pin's function gives (LIBERTY_BENCH_DATA, not in CI).
 TEST(LibertySequential, BenchNangate45Unateness)

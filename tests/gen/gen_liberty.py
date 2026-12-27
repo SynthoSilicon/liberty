@@ -314,9 +314,9 @@ def cells():
     result.append(Cell("XOR2_X1", 3.0, [inp("A", 0.0030), inp("B", 0.0031),
                                         out("Z", "A ^ B", [comb("A", "non_unate", 15), comb("B", "non_unate", 16)])]))
 
-    tbuf_en = comb("EN", "negative_unate", 18)
+    tbuf_en = comb("EN", "positive_unate", 18)
     tbuf_en.kind = "three_state_enable"
-    tbuf_dis = Arc("EN", "positive_unate", kind="three_state_disable",
+    tbuf_dis = Arc("EN", "negative_unate", kind="three_state_disable",
                    cell_rise=(0.03, 0.1, 0.0), cell_fall=(0.03, 0.1, 0.0))
     result.append(Cell("TBUF_X1", 2.5, [inp("A", 0.0020), inp("EN", 0.0025),
                                         out("Z", "A", [comb("A", "positive_unate", 17), tbuf_en, tbuf_dis],

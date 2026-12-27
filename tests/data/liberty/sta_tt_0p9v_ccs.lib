@@ -4628,7 +4628,7 @@ library (sta_tt_0p9v_ccs) {
       }
       timing () {
         related_pin : "EN";
-        timing_sense : negative_unate;
+        timing_sense : positive_unate;
         timing_type : three_state_enable;
         /* cell_rise = 0.074 + 0.38 * index_1 + 3.8 * index_2 */
         cell_rise (delay_5x5) {
@@ -4805,7 +4805,7 @@ library (sta_tt_0p9v_ccs) {
       }
       timing () {
         related_pin : "EN";
-        timing_sense : positive_unate;
+        timing_sense : negative_unate;
         timing_type : three_state_disable;
         /* cell_rise = 0.03 + 0.1 * index_1 + 0 * index_2 */
         cell_rise (delay_5x5) {
