@@ -1,6 +1,7 @@
 // The Liberty lexer and streaming parser.
 
 #include "liberty/parser.hpp"
+#include "liberty/util/sha256.hpp"
 
 #include <gtest/gtest.h>
 
@@ -9,6 +10,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <string>
 #include <unistd.h>
 #include <vector>
@@ -168,6 +170,16 @@ TEST(LibertyParser, IncludeFileIsRelativeToTheIncludingFile)
     EXPECT_EQ(t.lines, (std::vector<std::string>{"G library(x) @1", "G cell(A) @1", "S area=2 @2", "E @3", "G cell(B) @1", "E @1",
                                                  "S after=1 @3", "E @4"}));
     EXPECT_EQ(r->files.size(), 3u);
+    // The hash is of all three, one after the other.
+    const auto text = [](const std::filesystem::path &path)
+    {
+        std::ifstream in(path, std::ios::binary);
+        return std::string(std::istreambuf_iterator<char>(in), {});
+    };
+    EXPECT_EQ(r->sha256, util::sha256(text(dir / "top.lib") + text(dir / "sub" / "cells.lib") + text(dir / "sub" / "more.lib")));
+    write(dir / "sub" / "more.lib", "cell (C) { }\n");
+    Trace changed;
+    EXPECT_NE(parse_file((dir / "top.lib").string(), changed)->sha256, r->sha256);
     std::filesystem::remove_all(dir);
 }
 
@@ -292,6 +304,7 @@ TEST(LibertyParser, Gzip)
     ASSERT_TRUE(r.has_value());
     EXPECT_TRUE(r->ok());
     EXPECT_EQ(t.lines, (std::vector<std::string>{"G library(z) @1", "S a=1 @2", "E @3"}));
+    EXPECT_EQ(r->sha256, util::sha256(text)); // of what it holds, not of the .gz
     std::filesystem::remove(path);
 #else
     GTEST_SKIP() << "built without zlib";

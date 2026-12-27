@@ -1,5 +1,7 @@
 #include "liberty/parser.hpp"
 
+#include "liberty/util/sha256.hpp"
+
 #include <algorithm>
 #include <cctype>
 #include <charconv>
@@ -13,6 +15,8 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
+
+#include <oneapi/tbb/parallel_invoke.h>
 
 #if defined(LIBERTY_HAVE_ZLIB)
 #include <zlib.h>
@@ -362,6 +366,17 @@ namespace liberty
                 }
             }
 
+            // The top file and what it includes, hashed as one; the top file while it is parsed,
+            // since a processor without instructions for it takes about as long for that.
+            void parse_and_hash(std::string_view text, std::string_view file)
+            {
+                util::Sha256 hash;
+                tbb::parallel_invoke([&] { hash.add(text); }, [&] { parse(text, file); });
+                for (const std::string_view one : included_)
+                    hash.add(one);
+                result.sha256 = hash.hex();
+            }
+
             // The top file's buffer, read by parse_file.
             std::vector<std::unique_ptr<Buffer>> buffers;
             std::deque<std::string> names;  // file names, for locations
@@ -386,6 +401,8 @@ namespace liberty
             void parse_buffer(std::string_view text, std::string_view file, int depth)
             {
                 result.bytes += text.size();
+                if (depth > 0)
+                    included_.push_back(text);
                 Lexer lexer(text, file, arena_, result.errors);
                 // Statements until the end of the buffer; a stray '}' at top
                 // level is an error, then skipped.
@@ -596,6 +613,7 @@ namespace liberty
             const ParseOptions &options_;
             std::deque<std::string> arena_;
             std::vector<Value> args_;
+            std::vector<std::string_view> included_; // the text of each file included, in order
             bool stopped_ = false;
         };
 
@@ -649,7 +667,7 @@ namespace liberty
         parser.result.files.emplace_back(name);
         const std::string_view text = (*buffer)->text();
         parser.buffers.push_back(std::move(*buffer));
-        parser.parse(text, name);
+        parser.parse_and_hash(text, name);
         return std::move(parser.result);
     }
 
@@ -658,7 +676,7 @@ namespace liberty
         Parser parser(visitor, options);
         const std::string_view name = parser.names.emplace_back(file);
         parser.result.files.emplace_back(name);
-        parser.parse(text, name);
+        parser.parse_and_hash(text, name);
         return std::move(parser.result);
     }
 

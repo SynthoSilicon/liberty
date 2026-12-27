@@ -270,6 +270,7 @@ def _library_classes():
         [
             Field(name="name", description="The library's name", type="str", example="slow", index=True, read_only=True),
             _f("file", "str", "slow.lib", "The file it was read from"),
+            _f("sha256", "str", "9f86d081884c7d65", "SHA-256 of the file's contents when it was read (decompressed, with the files it includes)"),
             _f("delay_model", "str", "table_lookup", "Liberty delay_model"),
             _f("time_unit", "time", 1e-12, "The library's time unit"),
             _f("capacitance_unit", "capacitance", 1e-15, "The library's capacitance unit"),

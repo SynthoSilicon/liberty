@@ -3283,6 +3283,8 @@ namespace liberty
         builder.set_options(options);
         ParseResult parsed = parse_text(text, file, builder, options.parse);
         result.errors.insert(result.errors.begin(), parsed.errors.begin(), parsed.errors.end());
+        for (LibraryBuild &library : result.libraries)
+            library.data.sha256 = parsed.sha256;
         return result;
     }
 
@@ -3296,6 +3298,8 @@ namespace liberty
         if (!parsed)
             return std::unexpected(parsed.error());
         result.errors.insert(result.errors.begin(), parsed->errors.begin(), parsed->errors.end());
+        for (LibraryBuild &library : result.libraries)
+            library.data.sha256 = parsed->sha256;
         return result;
     }
 
