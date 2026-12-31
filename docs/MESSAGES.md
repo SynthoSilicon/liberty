@@ -11,7 +11,7 @@ messages are printed as `[LIB-017] Warning: text`.
 |---|---|---|---|
 | `LIB-001` | error | A syntax error: a missing value, a missing `:` or `(`, an unexpected token, an unbalanced `}`, or the end of the file inside a group. The parser skips to the next `;` or `}` and goes on. | Fix the file at the line given. |
 | `LIB-002` | error | A string or `/* */` comment isn't closed before the end of the file. | Close it; the line given is where it starts. |
-| `LIB-003` | error | A Liberty file can't be read (missing, not a regular file, or a `.gz` file in a build without zlib). | Check the path. |
+| `LIB-003` | error | A Liberty file can't be read (missing, or not a regular file). | Check the path. |
 | `LIB-004` | error | Parsing stopped after too many errors (100). | Fix the first errors; later ones are often caused by them. |
 | `LIB-005` | error | An `include_file` can't be followed: wrong argument count, a file that can't be read (paths are relative to the including file), or nesting deeper than 16. | Fix the path or the nesting. |
 | `LIB-006` | error | `define` doesn't have 3 arguments, or `define_group` doesn't have 2. | Fix the definition. |

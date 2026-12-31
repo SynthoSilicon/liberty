@@ -286,7 +286,8 @@ Conventions:
 - **Layout**: the public C++ API is `include/liberty/` (dependents include
   `"liberty/compiled.hpp"` and so on); `src/` has the sources; `include/liberty/util/`
   the small utilities it needs (errors, units, globs, Tcl lists, interpolation),
-  namespace `liberty::util`. List every new source in `le_extension.cmake`.
+  namespace `liberty::util`. The parser, Boolean functions, errors and SHA-256
+  are Layout Engine's, renamed there. List every new source in `le_extension.cmake`.
 - **Errors** are `liberty::Result<T>` (`std::expected<T, liberty::Error>`) with
   ids `LIB-nnn`, each listed in `docs/MESSAGES.md`.
 - **Classes** are imported data (`schema_ext.py`'s `imported_class`):
@@ -320,5 +321,4 @@ not here, with the module's files in the rule's `paths`.
 | Rule | Read it for |
 |---|---|
 | `library.md` | supporting a Liberty group or attribute: the builder, the database classes, the compiled model, the library store; CCS, LVF and AOCV, noise, multi-voltage |
-| `parser.md` | the streaming parser and its errors |
-| `function.md` | Boolean functions, unateness, sequentials, inferred timing sense |
+| `function.md` | the parser, which is Layout Engine's; Boolean functions, unateness, sequentials, inferred timing sense |

@@ -1,25 +1,12 @@
 #pragma once
-// The extension's error value: returned in std::expected, never thrown.
+// The extension's error value: returned in std::expected, never thrown. It is
+// Layout Engine's, whose parser returns it too.
 
-#include <expected>
-#include <string>
-#include <utility>
+#include <le/liberty.hpp>
 
 namespace liberty
 {
-    struct Error
-    {
-        /// @brief The message id (`LIB-012`).
-        std::string id;
-        std::string text;
-    };
-
-    template <class T>
-    using Result = std::expected<T, Error>;
-
-    /// @brief `return fail("LIB-001", "...")` from a function returning Result<T>.
-    inline std::unexpected<Error> fail(std::string id, std::string text)
-    {
-        return std::unexpected(Error{std::move(id), std::move(text)});
-    }
+    using le::liberty::Error;
+    using le::liberty::fail;
+    using le::liberty::Result;
 }

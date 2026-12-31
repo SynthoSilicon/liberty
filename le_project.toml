@@ -7,7 +7,7 @@ name = "liberty"
 [layout_engine]
 github = "SynthoSilicon/layout_engine"
 # Unreleased features are on main but not yet in a release: pinned by commit.
-rev = "b12c17c0f3dafee61f89236d30dc56661b17d88b"
+rev = "70052c1692aaf049362330169e03f0f16d73cd12"
 allow_unsigned = true
 
 [build]
