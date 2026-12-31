@@ -11,7 +11,7 @@ generated commands (`get_liberty_<type>s`, `get_properties`,
 liberty_read [-help] [-skip kinds] [-verbose] files...
 ```
 
-Reads Liberty libraries (`.lib`, or `.lib.gz` when built with zlib) into
+Reads Liberty libraries (`.lib`, or `.lib.gz`) into
 `LibertyLibrary` objects with their cells, pins, arcs and tables (`OBJECTS.md`), and
 returns their `liberty_library:` tokens in file order. Files are parsed in parallel,
 one per thread (up to `max_concurrency`); the objects, their order and their
