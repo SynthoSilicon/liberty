@@ -1,5 +1,21 @@
 # liberty
 
+> **This extension is part of Layout Engine now, and this repository is no
+> longer developed.** Use a
+> [Layout Engine](https://github.com/SynthoSilicon/layout_engine) newer than
+> 0.3.1 (until that is released, its `main` branch), without this extension:
+>
+> - `read_liberty` replaces `liberty_read`. With `-symbols` it reads only what
+>   the schematic view needs.
+> - In C++, include `<le/liberty.hpp>` and use the namespace `le::liberty`.
+> - Take `liberty` out of your extension's `[dependencies]` and out of
+>   `le_project.toml`.
+>
+> The commands, objects and messages are in Layout Engine's
+> [`docs/LIBERTY.md`](https://github.com/SynthoSilicon/layout_engine/blob/main/docs/LIBERTY.md),
+> and new issues belong in its repository. What follows describes the extension
+> as it was.
+
 [![CI](https://github.com/SynthoSilicon/liberty/actions/workflows/ci.yml/badge.svg)](https://github.com/SynthoSilicon/liberty/actions/workflows/ci.yml)
 
 Liberty libraries for [Layout Engine](https://github.com/SynthoSilicon/layout_engine):
